@@ -1,18 +1,37 @@
-<!DOCTYPE html>
-<html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- iPhone fullscreen -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="pisuke.png">
+
+  <!-- Fix iPhone height -->
+  <style>
+    :root { --vh: 1vh; }
+  </style>
+
+  <script>
+    function fixVH() {
+      document.documentElement.style.setProperty("--vh", (window.innerHeight * 0.01) + "px");
+    }
+    window.addEventListener("resize", fixVH);
+    window.addEventListener("load", fixVH);
+  </script>
+
   <title>Chat con Pisuke</title>
 
+  <!-- Tus demás estilos -->
   <style>
     body {
       margin: 0;
       background: #d79ae8;
       font-family: Arial, sans-serif;
-      block-size: 100vh;
+      block-size: calc(var(--vh) * 100);
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
 
     /* HEADER */
@@ -298,3 +317,4 @@
   </script>
 </body>
 </html>
+
