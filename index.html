@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pisuke AI Chat</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #d79ae8;
+      display: flex;
+      flex-direction: column;
+      block-size: 100vh;
+      overflow: hidden;
+    }
+
+    .header {
+      background: #7b3fa6;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .heart-btn {
+      position: absolute;
+      inset-inline-end: 20px;
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .heart-btn img {
+      inline-size: 30px;
+    }
+
+    .cloud-container {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      margin-block-start: 25px;
+    }
+
+    .cloud-container img {
+      inline-size: 70%;
+      max-inline-size: 320px;
+    }
+
+    .cloud-text {
+      position: absolute;
+      inset-block-start: 42%;
+      inline-size: 70%;
+      max-inline-size: 280px;
+      text-align: center;
+      font-size: 18px;
+      transform: translateY(-50%);
+      padding: 0 10px;
+    }
+
+    .dino {
+      display: flex;
+      justify-content: center;
+      margin-block-start: 10px;
+    }
+
+    .dino img {
+      inline-size: 180px;
+    }
+
+    .chat-btn {
+      background: #7b3fa6;
+      border: none;
+      color: #cddcff;
+      font-size: 26px;
+      padding: 15px 0;
+      border-radius: 30px;
+      inline-size: 80%;
+      max-inline-size: 350px;
+      margin: 40px auto 0;
+      display: block;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    Pisuke AI Chat For Niki
+    <button class="heart-btn">💛</button>
+  </div>
+
+  <div class="cloud-container">
+    <img src="nube.png" alt="nube" />
+    <div class="cloud-text" id="mensaje"></div>
+  </div>
+
+  <div class="dino">
+    <img src="pisuke.png" alt="pisuke" />
+  </div>
+
+    <button class="chat-btn" id="chatBtn">Chat</button>
+    <script>
+    document.getElementById("chatBtn").addEventListener("click", () => {
+        window.location.href = "chat.html";
+    });
+    </script>
+
+
+  <script>
+    const mensajes = [
+      "Siempre sabes hacerme sonreír, sin darte cuenta.",
+      "Contigo, hasta un día normal se siente especial.",
+      "A veces pienso que llegaste justo cuando más te necesitaba."
+    ];
+
+    const aleatorio = mensajes[Math.floor(Math.random() * mensajes.length)];
+    document.getElementById("mensaje").innerText = aleatorio;
+
+    document.querySelector(".heart-btn").addEventListener("click", () => {
+        window.location.href = "favoritos.html";
+    });
+    </script>
+</body>
+</html>

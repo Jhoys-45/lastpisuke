@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat con Pisuke</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #d79ae8;
+      font-family: Arial, sans-serif;
+      block-size: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    .header {
+      background: #7b3fa6;
+      color: white;
+      padding: 15px;
+      font-size: 22px;
+      text-align: center;
+      position: relative;
+    }
+
+    .back-btn {
+      position: absolute;
+      inset-inline-start: 15px;
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      font-size: 28px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .fav-btn {
+      position: absolute;
+      inset-inline-end: 15px;
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      font-size: 26px;
+      cursor: pointer;
+    }
+
+    /* CONTENIDO DEL CHAT */
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .msg {
+      padding: 15px;
+      max-inline-size: 75%;
+      background: #8ea4b8;
+      color: white;
+      border-radius: 18px;
+      white-space: pre-wrap;
+      position: relative;
+    }
+
+    .yo {
+      align-self: flex-end;
+      background: #3f3fa6;
+    }
+
+    .pisuke {
+      align-self: flex-start;
+    }
+
+    /* INPUT */
+    .input-area {
+      display: flex;
+      padding: 10px;
+      background: #d79ae8;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .input-area img {
+      inline-size: 40px;
+      block-size: 40px;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 12px 15px;
+      border: none;
+      border-radius: 25px;
+      font-size: 16px;
+      outline: none;
+      background: #caa2e0;
+    }
+
+    .send-btn {
+      background: none;
+      border: none;
+      font-size: 30px;
+      cursor: pointer;
+      color: #4f0c82;
+    }
+
+    /* MENÚ DE OPCIONES */
+    .menu {
+      position: absolute;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      padding: 5px 0;
+      display: none;
+      flex-direction: column;
+      min-inline-size: 160px;
+      z-index: 999;
+    }
+
+    .menu button {
+      background: none;
+      border: none;
+      padding: 10px;
+      text-align: start;
+      inline-size: 100%;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .menu button:hover {
+      background: #ddd;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <button class="back-btn" onclick="history.back()">◀</button>
+    Chat con Pisuke
+    <button class="fav-btn" onclick="location.href='favoritos.html'">💛</button>
+  </div>
+
+  <div id="chat"></div>
+
+  <!-- MENÚ DE LONG PRESS -->
+  <div id="menu" class="menu">
+    <button onclick="eliminarMensaje()">Eliminar del chat</button>
+    <button onclick="agregarFavorito()">Agregar a favoritos</button>
+  </div>
+
+  <div class="input-area">
+    <img src="dino.png" />
+    <input id="input" placeholder="Escribe tu mensaje..." />
+    <button class="send-btn" onclick="enviar()">▶</button>
+  </div>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("input");
+    let mensajeSeleccionado = null;
+
+    // -----------------------------------
+    // CARGAR HISTORIAL
+    // -----------------------------------
+    function cargarHistorial() {
+      const data = JSON.parse(localStorage.getItem("historialPisuke") || "[]");
+
+      data.forEach(m => {
+        agregarMensaje(m.texto, m.clase, false); 
+      });
+    }
+
+    // -----------------------------------
+    // GUARDAR MENSAJE
+    // -----------------------------------
+    function guardarMensaje(texto, clase) {
+      const data = JSON.parse(localStorage.getItem("historialPisuke") || "[]");
+      data.push({ texto, clase });
+      localStorage.setItem("historialPisuke", JSON.stringify(data));
+    }
+
+    // -----------------------------------
+    // AGREGAR MENSAJE A LA PANTALLA
+    // -----------------------------------
+    function agregarMensaje(texto, clase, guardar = true) {
+      const div = document.createElement("div");
+      div.className = "msg " + clase;
+      div.textContent = texto;
+
+      let pressTimer;
+      div.addEventListener("touchstart", (e) => {
+        pressTimer = setTimeout(() => mostrarMenu(e, div), 500);
+      });
+      div.addEventListener("touchend", () => clearTimeout(pressTimer));
+
+      div.addEventListener("mousedown", (e) => {
+        pressTimer = setTimeout(() => mostrarMenu(e, div), 500);
+      });
+      div.addEventListener("mouseup", () => clearTimeout(pressTimer));
+
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+
+      if (guardar) guardarMensaje(texto, clase);
+    }
+
+    // -----------------------------------
+    // ENVIAR MENSAJE
+    // -----------------------------------
+    function enviar() {
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      agregarMensaje(texto, "yo");
+      input.value = "";
+
+      // --- ENVÍO REAL A TU API ---
+      //fetch("https://hbdniki.onrender.com/chat", {
+      fetch("https://ice-cream-girl.onrender.com/chat", {
+
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: [
+            { role: "user", content: texto }
+          ]
+        })
+      })
+        .then(r => r.json())
+        .then(data => {
+          agregarMensaje(data.response, "pisuke"); // <-- aquí llega la respuesta
+        })
+        .catch(err => {
+          agregarMensaje("Ups… no pude conectar con el servidor 😞", "pisuke");
+          console.error(err);
+        });
+    }
+
+
+    // -----------------------------------
+    // MENÚ AL MANTENER PRESIONADO
+    // -----------------------------------
+    function mostrarMenu(e, msgDiv) {
+      mensajeSeleccionado = msgDiv;
+
+      const menu = document.getElementById("menu");
+      menu.style.display = "flex";
+      menu.style.left = e.pageX + "px";
+      menu.style.top = e.pageY + "px";
+    }
+
+    function ocultarMenu() {
+      document.getElementById("menu").style.display = "none";
+    }
+
+    document.body.addEventListener("click", () => ocultarMenu());
+
+    // -----------------------------------
+    // ELIMINAR MENSAJE
+    // -----------------------------------
+    function eliminarMensaje() {
+      if (!mensajeSeleccionado) return;
+
+      const texto = mensajeSeleccionado.textContent;
+      const clase = mensajeSeleccionado.classList.contains("yo") ? "yo" : "pisuke";
+
+      mensajeSeleccionado.remove();
+
+      let data = JSON.parse(localStorage.getItem("historialPisuke") || "[]");
+      data = data.filter(m => !(m.texto === texto && m.clase === clase));
+      localStorage.setItem("historialPisuke", JSON.stringify(data));
+
+      ocultarMenu();
+    }
+
+    // -----------------------------------
+    // AGREGAR FAVORITO
+    // -----------------------------------
+    function agregarFavorito() {
+      if (!mensajeSeleccionado) return;
+
+      const texto = mensajeSeleccionado.textContent;
+      let favs = JSON.parse(localStorage.getItem("favoritosPisuke") || "[]");
+      favs.push(texto);
+      localStorage.setItem("favoritosPisuke", JSON.stringify(favs));
+
+      ocultarMenu();
+    }
+
+    // Cargar historial al abrir
+    cargarHistorial();
+  </script>
+</body>
+</html>

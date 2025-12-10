@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Favoritos de Pisuke</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #d79ae8;
+      display: flex;
+      flex-direction: column;
+      block-size: 100vh;
+    }
+
+    /* HEADER */
+    .header {
+      background: #7b3fa6;
+      color: white;
+      padding: 15px;
+      font-size: 22px;
+      text-align: center;
+      position: relative;
+    }
+
+    .back-btn {
+      position: absolute;
+      inset-inline-start: 15px;
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      font-size: 28px;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* LISTA */
+    #lista {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .item {
+      background: #8ea4b8;
+      padding: 15px;
+      border-radius: 15px;
+      color: white;
+      font-size: 16px;
+      position: relative;
+    }
+
+    .item button {
+      position: absolute;
+      inset-inline-end: 10px;
+      inset-block-end: 10px;
+      background: #c0392b;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .vacio {
+      text-align: center;
+      color: white;
+      margin-block-start: 40px;
+      font-size: 18px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <button class="back-btn" onclick="history.back()">◀</button>
+    Favoritos
+  </div>
+
+  <div id="lista"></div>
+
+  <script>
+    function cargarFavoritos() {
+      const contenedor = document.getElementById("lista");
+      const data = JSON.parse(localStorage.getItem("favoritosPisuke") || "[]");
+
+      contenedor.innerHTML = "";
+
+      if (data.length === 0) {
+        contenedor.innerHTML = `<div class="vacio">Aún no tienes mensajes favoritos 💛</div>`;
+        return;
+      }
+
+      data.forEach((texto, index) => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          ${texto}
+          <button onclick="borrar(${index})">Eliminar</button>
+        `;
+        contenedor.appendChild(div);
+      });
+    }
+
+    function borrar(index) {
+      let data = JSON.parse(localStorage.getItem("favoritosPisuke") || "[]");
+      data.splice(index, 1);
+      localStorage.setItem("favoritosPisuke", JSON.stringify(data));
+      cargarFavoritos();
+    }
+
+    cargarFavoritos();
+  </script>
+
+</body>
+</html>
